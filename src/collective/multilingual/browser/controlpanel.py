@@ -22,7 +22,6 @@ from zope.lifecycleevent import modified
 import collections
 import itertools
 
-
 _stat = collections.namedtuple("stat", ("language", "count", "ratio"))
 
 

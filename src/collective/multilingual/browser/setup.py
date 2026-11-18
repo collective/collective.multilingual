@@ -21,7 +21,6 @@ from zope.interface import implementer
 from zope.interface import Interface
 from zope.lifecycleevent import modified
 
-
 language = field.Field(schema.ASCIILine(__name__="language"), mode="hidden")
 next_url = field.Field(schema.ASCIILine(__name__="next_url"), mode="hidden")
 

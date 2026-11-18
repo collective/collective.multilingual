@@ -16,7 +16,7 @@
       file="meta.zcml"
       />
   <include package=".browser" />
-  <include package=".upgrades"/>
+  <include package=".upgrades" />
 
   <i18n:registerTranslations directory="locales" />
 
@@ -35,18 +35,18 @@
   <!-- Vocabularies -->
 
   <utility
-      name="collective.multilingual.vocabularies.Translations"
       factory=".vocabularies.Translations"
+      name="collective.multilingual.vocabularies.Translations"
       />
 
   <utility
-      name="collective.multilingual.vocabularies.FTIs"
       factory=".vocabularies.FTIs"
+      name="collective.multilingual.vocabularies.FTIs"
       />
 
   <utility
-      name="collective.multilingual.vocabularies.ContainerFTIs"
       factory=".vocabularies.ContainerFTIs"
+      name="collective.multilingual.vocabularies.ContainerFTIs"
       />
 
   <utility
@@ -59,12 +59,12 @@
   <adapter factory=".graph.MultilingualTranslationGraph" />
 
   <adapter
-      name="translations"
       factory=".catalog.TranslationsIndexer"
+      name="translations"
       />
   <adapter
-      name="Language"
       factory=".catalog.LanguageIndexer"
+      name="Language"
       />
 
   <!-- Events -->

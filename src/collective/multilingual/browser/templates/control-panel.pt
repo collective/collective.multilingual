@@ -1,23 +1,29 @@
 <html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:i18n="http://xml.zope.org/namespaces/i18n"
       xmlns:metal="http://xml.zope.org/namespaces/metal"
       xmlns:tal="http://xml.zope.org/namespaces/tal"
-      xmlns:i18n="http://xml.zope.org/namespaces/i18n"
-      xml:lang="en" lang="en"
-      tal:omit-tag=""
+      lang="en"
       metal:define-macro="main"
       metal:extend-macro="context/@@ploneform-macros/titlelessform"
-      i18n:domain="collective.multilingual">
+      xml:lang="en"
+      tal:omit-tag=""
+      i18n:domain="collective.multilingual"
+>
 
   <body>
     <div metal:fill-slot="formbottom">
       <hr />
       <p i18n:translate="">
         The site default language is
-        <span i18n:name="lang_name" tal:replace="view/getDefaultLanguage" />.
+        <span tal:replace="view/getDefaultLanguage"
+              i18n:name="lang_name"
+        ></span>.
         However, in the table below, the statistics for this language do
         not include content for which a language has not been explicitly set.
       </p>
-      <table id="multilingual-statistics" class="listing">
+      <table class="listing"
+             id="multilingual-statistics"
+      >
         <thead>
           <tr>
             <th i18n:translate="">Language</th>
@@ -25,14 +31,17 @@
             <th i18n:translate="">Ratio</th>
           </tr>
         </thead>
-        <tbody tal:define="stats view/getLanguageStats">
+        <tbody tal:define="
+                 stats view/getLanguageStats;
+               ">
           <tr tal:repeat="stat stats">
             <td>
-              <em tal:omit-tag="not: repeat/stat/start"
-                  tal:content="stat/language" />
+              <em tal:content="stat/language"
+                  tal:omit-tag="not: repeat/stat/start"
+              ></em>
             </td>
-            <td tal:content="stat/count" />
-            <td tal:content="stat/ratio" />
+            <td tal:content="stat/count"></td>
+            <td tal:content="stat/ratio"></td>
           </tr>
         </tbody>
       </table>

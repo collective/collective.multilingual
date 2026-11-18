@@ -1,15 +1,16 @@
-import functools
-
+from .interfaces import IMultilingual
+from .interfaces import ITranslationGraph
+from .utils import getPersistentTranslationCounter
+from .utils import logger
 from Acquisition import aq_base
+from plone.base.interfaces.siteroot import IPloneSiteRoot
 from plone.memoize.ram import store_in_cache
 from plone.uuid.interfaces import IUUID
 from Products.CMFCore.utils import getToolByName
-from plone.base.interfaces.siteroot import IPloneSiteRoot
 from zope.component import adapter
 from zope.interface import implementer
 
-from .interfaces import IMultilingual, ITranslationGraph
-from .utils import getPersistentTranslationCounter, logger
+import functools
 
 marker = object()
 
@@ -153,7 +154,7 @@ class MultilingualTranslationGraph:
             try:
                 langs.remove(lang_id)
             except KeyError:
-                # Appearently, this language is no longer
+                # Apparently, this language is no longer
                 # supported. Ignore it!
                 continue
 
@@ -272,6 +273,6 @@ class MultilingualTranslationGraph:
             logger.warn("This object is contained in multiple translation graphs!")
 
         obj = result[0].getObject()
-        obj.translations = list(set(obj.translations) - set((self.uuid,)))
+        obj.translations = list(set(obj.translations) - {self.uuid})
         getPersistentTranslationCounter(self.context).change(1)
         return obj

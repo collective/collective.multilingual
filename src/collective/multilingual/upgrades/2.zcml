@@ -1,19 +1,26 @@
-<configure xmlns="http://namespaces.zope.org/zope"
-  xmlns:gs="http://namespaces.zope.org/genericsetup">
+<configure
+    xmlns="http://namespaces.zope.org/zope"
+    xmlns:gs="http://namespaces.zope.org/genericsetup"
+    >
 
-  <gs:registerProfile name="2"
-    title="Upgrade step to version 2"
-    directory="profiles/2"
-    for="plone.base.interfaces.siteroot.IMigratingPloneSiteRoot"
-    provides="Products.GenericSetup.interfaces.EXTENSION" />
+  <gs:registerProfile
+      name="2"
+      title="Upgrade step to version 2"
+      provides="Products.GenericSetup.interfaces.EXTENSION"
+      for="plone.base.interfaces.siteroot.IMigratingPloneSiteRoot"
+      directory="profiles/2"
+      />
 
-  <gs:upgradeSteps source="1.0"
-    destination="1001"
-    profile="collective.multilingual:default">
+  <gs:upgradeSteps
+      profile="collective.multilingual:default"
+      source="1.0"
+      destination="1001"
+      >
 
     <gs:upgradeDepends
-      title="Change Language index to be uppercase"
-      import_profile="collective.multilingual.upgrades:2" />
+        title="Change Language index to be uppercase"
+        import_profile="collective.multilingual.upgrades:2"
+        />
 
   </gs:upgradeSteps>
 

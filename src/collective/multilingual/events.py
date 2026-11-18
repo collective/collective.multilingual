@@ -3,11 +3,11 @@ from .interfaces import ITranslationGraph
 from .utils import getPersistentTranslationCounter
 from .utils import logger
 from Acquisition import aq_base
-from plone.uuid.interfaces import IUUID
-from Products.CMFCore.utils import getToolByName
 from plone.base.defaultpage import check_default_page_via_view
 from plone.base.defaultpage import get_default_page
 from plone.base.interfaces.siteroot import IPloneSiteRoot
+from plone.uuid.interfaces import IUUID
+from Products.CMFCore.utils import getToolByName
 from zope.globalrequest import getRequest
 from zope.lifecycleevent import modified
 from zope.schema.interfaces import ValidationError
@@ -121,7 +121,7 @@ def objectModifiedEvent(context, event):
                     """Target item (%s) is not the same type as the source
                     item (%s). Translating the content might fail.""",
                     item.portal_type,
-                    context.portal_type
+                    context.portal_type,
                 )
             adapter = field.interface(item, None)
             if adapter is None:

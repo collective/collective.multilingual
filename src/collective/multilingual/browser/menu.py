@@ -2,7 +2,6 @@ from ..i18n import MessageFactory as _
 from ..interfaces import ITranslationGraph
 from Acquisition import aq_base
 from plone.base.defaultpage import get_default_page
-from plone.base.interfaces.siteroot import INavigationRoot
 from plone.dexterity.interfaces import IDexterityContent
 from plone.dexterity.interfaces import IDexterityFTI
 from plone.memoize.instance import memoize

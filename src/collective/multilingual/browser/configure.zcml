@@ -10,62 +10,62 @@
   <browser:page
       name="setup-language"
       for="plone.base.interfaces.siteroot.INavigationRoot"
-      permission="cmf.ModifyPortalContent"
       class=".setup.SetupLanguageView"
+      permission="cmf.ModifyPortalContent"
       layer="..interfaces.IBrowserLayer"
       />
 
   <browser:page
       name="multilingual-settings"
       for="plone.base.interfaces.siteroot.IPloneSiteRoot"
-      permission="cmf.ManagePortal"
       class=".controlpanel.ControlPanel"
+      permission="cmf.ManagePortal"
       layer="..interfaces.IBrowserLayer"
       />
 
   <browser:page
       name="clear-translations"
       for="..interfaces.IMultilingual"
-      permission="cmf.ModifyPortalContent"
       class=".setup.ClearTranslationsView"
+      permission="cmf.ModifyPortalContent"
       layer="..interfaces.IBrowserLayer"
       />
 
   <browser:page
       name="set-translation-for"
       for="..interfaces.IMultilingual"
-      permission="cmf.ModifyPortalContent"
       class=".setup.SetTranslationForView"
+      permission="cmf.ModifyPortalContent"
       layer="..interfaces.IBrowserLayer"
       />
 
   <browser:viewlet
       name="collective.multilingual.supported-languages-notice"
       for="plone.base.interfaces.siteroot.IPloneSiteRoot"
+      view="plone.base.interfaces.controlpanel.IPloneControlPanelView"
       manager="plone.app.layout.viewlets.interfaces.IAboveContent"
-      permission="cmf.ManagePortal"
       class=".notices.SupportedLanguagesNoticeViewlet"
       template="templates/languages-notice.pt"
+      permission="cmf.ManagePortal"
       layer="..interfaces.IBrowserLayer"
-      view="plone.base.interfaces.controlpanel.IPloneControlPanelView"
       />
 
   <browser:viewlet
       name="collective.multilingual.parent-not-translated-notice"
       for="plone.dexterity.interfaces.IDexterityContainer"
       manager="plone.app.layout.viewlets.interfaces.IAboveContent"
-      permission="cmf.ManagePortal"
       class=".notices.ParentNotTranslatedNoticeViewlet"
       template="templates/parent-not-translated-notice.pt"
+      permission="cmf.ManagePortal"
       layer="..interfaces.IBrowserLayer"
       />
 
   <browser:viewlet
       name="plone.app.i18n.locales.languageselector"
       manager="plone.app.layout.viewlets.interfaces.IPortalHeader"
-      permission="zope2.View"
       class="collective.multilingual.browser.languages.LanguageSelector"
       template="templates/languageselector.pt"
+      permission="zope2.View"
       layer="collective.multilingual.interfaces.IBrowserLayer"
       />
 
@@ -78,53 +78,53 @@
       />
 
   <adapter
-      name="plone.contentmenu.multilingual"
+      factory=".menu.TranslateSubMenuItem"
       provides="plone.app.contentmenu.interfaces.IContentMenuItem"
       for="..interfaces.IMultilingual
            ..interfaces.IBrowserLayer"
-      factory=".menu.TranslateSubMenuItem"
+      name="plone.contentmenu.multilingual"
       />
 
   <adapter
-      name="default"
+      factory=".setup.SetupFormDefaults"
       for="plone.base.interfaces.siteroot.INavigationRoot
            ..interfaces.IBrowserLayer
            .setup.SetupLanguageView
            zope.schema.interfaces.IField
            z3c.form.interfaces.IWidget"
-      factory=".setup.SetupFormDefaults"
+      name="default"
       />
 
   <!-- Integration for language-independent values in z3c.form -->
 
   <adapter
-      name="default"
+      factory=".form.AddingLanguageIndependentValue"
       for="*
            ..interfaces.IBrowserLayer
            z3c.form.interfaces.IAddForm
            zope.schema.interfaces.IField
            z3c.form.interfaces.IWidget"
-      factory=".form.AddingLanguageIndependentValue"
+      name="default"
       />
 
   <adapter
-      name="default"
+      factory=".form.adaptGroupFormWidgetValue"
       for="*
            ..interfaces.IBrowserLayer
            plone.z3cform.fieldsets.interfaces.IDescriptiveGroup
            zope.schema.interfaces.IField
            z3c.form.interfaces.IWidget"
-      factory=".form.adaptGroupFormWidgetValue"
+      name="default"
       />
 
   <adapter
-      name="label"
+      factory=".form.LanguageIndependentWidgetLabel"
       for="*
            ..interfaces.IBrowserLayer
            z3c.form.interfaces.IForm
            zope.schema.interfaces.IField
            z3c.form.interfaces.IWidget"
-      factory=".form.LanguageIndependentWidgetLabel"
+      name="label"
       />
 
   <!-- Resources -->

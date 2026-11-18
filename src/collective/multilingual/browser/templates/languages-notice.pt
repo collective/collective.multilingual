@@ -3,13 +3,20 @@
     Warning
   </dt>
   <dd id="multilingual-languages-notice"
-      tal:define="portal_url context/portal_url">
+      tal:define="
+        portal_url context/portal_url;
+      "
+      i18n:translate=""
+  >
     Your site is not configured with more than one allowed language,
     but the add-on that provides support for content in multiple
     language is installed. You can add one or more additional
-    languages from the <a href="" i18n:translate=""
-    tal:attributes="href
-    string:${portal_url}/portal_languages/manage_configForm">Language
-    tool</a>.
+    languages from the
+    <a href=""
+       tal:attributes="
+         href string:${portal_url}/portal_languages/manage_configForm;
+       "
+       i18n:name="link"
+    ><tal:link i18n:translate="">Language tool</tal:link></a>.
   </dd>
 </dl>

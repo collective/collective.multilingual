@@ -7,7 +7,6 @@ from zope.component import ComponentLookupError
 
 import logging
 
-
 logger = logging.getLogger("multilingual")
 
 COUNTER = "collective.multilingual.counter"
