@@ -1,0 +1,15 @@
+# Generated from:
+# https://github.com/plone/meta/tree/2.x/src/plone/meta/default
+# See the inline comments on how to expand/tweak this configuration file
+[meta]
+template = "default"
+commit-id = "2.13.1"
+
+[tox]
+# Only Plone 6.2 is supported.
+# Python 3.10-3.13 are declared in the package metadata (like Plone 6.2
+# itself), but plone.outputfilters 6.0.1 - pinned by Plone 6.2.3 - uses
+# Python 3.14-only syntax (PEP 758) and fails to import on older Pythons.
+# Add the older Python versions back once that is fixed upstream.
+test_matrix = {"6.2" = ["3.14"]}
+constraints_files = {"6.2" = "https://dist.plone.org/release/6.2-latest/constraints.txt"}
