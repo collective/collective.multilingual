@@ -1,5 +1,6 @@
 from .interfaces import getLanguageIndependent
 from .interfaces import ITranslationGraph
+from .utils import copyValue
 from .utils import getPersistentTranslationCounter
 from .utils import logger
 from Acquisition import aq_base
@@ -104,11 +105,25 @@ def objectModifiedEvent(context, event):
     """
 
     translations = ITranslationGraph(context).getTranslations()
-    items = [record[1] for record in translations]
+    items = [record[1] for record in translations if record[1] is not None]
+    if not items:
+        return
 
+    for item in items:
+        if context.portal_type != item.portal_type:
+            logger.warning(
+                "Target item (%s) is not the same type as the source item (%s). "
+                "Copying language independent fields might fail.",
+                item.portal_type,
+                context.portal_type,
+            )
+
+    modified_items = set()
     for field in getLanguageIndependent(context):
         name = field.__name__
-        adapter = field.interface(context)
+        adapter = field.interface(context, None)
+        if adapter is None:
+            continue
 
         try:
             value = getattr(adapter, name)
@@ -116,23 +131,23 @@ def objectModifiedEvent(context, event):
             continue
 
         for item in items:
-            if context.portal_type != item.portal_type:
-                logger.warn(
-                    """Target item (%s) is not the same type as the source
-                    item (%s). Translating the content might fail.""",
-                    item.portal_type,
-                    context.portal_type,
-                )
-            adapter = field.interface(item, None)
-            if adapter is None:
+            target = field.interface(item, None)
+            if target is None:
                 # Do not break, if adapter cannot be found.
                 # This can happen when the target item is not the same type
                 # like the source item.
                 continue
             try:
-                setattr(adapter, name, value)
+                setattr(target, name, copyValue(value))
             except ValidationError as exc:
-                logger.warn(exc)
+                logger.warning(exc)
+            else:
+                modified_items.add(item)
+
+    # Update the catalog. We do not notify modified events for the
+    # translations, as these would copy the values again.
+    for item in modified_items:
+        item.reindexObject()
 
 
 def objectRemovedEvent(context, event):

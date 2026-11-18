@@ -146,7 +146,9 @@ class TestUpgradeAndUninstall(unittest.TestCase):
         self.assert_migrated()
 
     def test_uninstall_removes_indexes(self):
-        self.setup.runAllImportStepsFromProfile("profile-collective.multilingual:uninstall")
+        self.setup.runAllImportStepsFromProfile(
+            "profile-collective.multilingual:uninstall"
+        )
         for name in ("Language", "translations"):
             self.assertNotIn(name, self.catalog.indexes())
             self.assertNotIn(name, self.catalog.schema())

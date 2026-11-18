@@ -5,11 +5,23 @@ from Products.CMFCore.utils import getToolByName
 from zope.annotation.interfaces import IAnnotations
 from zope.component import ComponentLookupError
 
+import copy
 import logging
 
 logger = logging.getLogger("multilingual")
 
 COUNTER = "collective.multilingual.counter"
+
+
+def copyValue(value):
+    """Copy mutable builtin containers.
+
+    Values which are copied to other content items must not share
+    mutable containers, otherwise changing one would change all.
+    """
+    if isinstance(value, (list, dict, set)):
+        return copy.copy(value)
+    return value
 
 
 def dottedName(interface):

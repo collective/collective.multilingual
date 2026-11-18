@@ -1,7 +1,42 @@
+from collective.multilingual.interfaces import setLanguageIndependent
 from collective.multilingual.utils import dottedName
 from plone.app.testing import FunctionalTesting
 from plone.app.testing import IntegrationTesting
 from plone.app.testing import PloneSandboxLayer
+from plone.autoform.interfaces import IFormFieldProvider
+from zope import schema
+from zope.configuration import xmlconfig
+from zope.interface import Interface
+from zope.interface import provider
+
+
+@provider(IFormFieldProvider)
+class ITestingBehavior(Interface):
+    """A behavior with language independent and dependent fields."""
+
+    code = schema.TextLine(title="Code", required=False)
+    tags = schema.List(
+        title="Tags",
+        value_type=schema.TextLine(),
+        required=False,
+    )
+    note = schema.TextLine(title="Note", required=False)
+
+
+setLanguageIndependent(ITestingBehavior["code"], ITestingBehavior["tags"])
+
+TESTING_BEHAVIOR_ZCML = """
+<configure
+    xmlns="http://namespaces.zope.org/zope"
+    xmlns:plone="http://namespaces.plone.org/plone">
+  <include package="plone.behavior" file="meta.zcml" />
+  <plone:behavior
+      name="collective.multilingual.testing"
+      title="Multilingual testing behavior"
+      provides="collective.multilingual.testing.ITestingBehavior"
+      />
+</configure>
+"""
 
 
 class Fixture(PloneSandboxLayer):
@@ -9,6 +44,7 @@ class Fixture(PloneSandboxLayer):
         import collective.multilingual
 
         self.loadZCML(package=collective.multilingual)
+        xmlconfig.string(TESTING_BEHAVIOR_ZCML, context=configurationContext)
 
     def setUpPloneSite(self, portal):
         self.applyProfile(portal, "collective.multilingual:default")
@@ -121,6 +157,7 @@ class Fixture(PloneSandboxLayer):
             dottedName(IMultilingual),
             dottedName(IOwnership),
             dottedName(INameFromTitle),
+            dottedName(ITestingBehavior),
         )
 
         content_types = [

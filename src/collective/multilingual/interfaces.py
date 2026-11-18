@@ -14,14 +14,34 @@ from zope.publisher.interfaces.browser import IDefaultBrowserLayer
 
 
 def setLanguageIndependent(*fields):
+    """Mark fields as language independent.
+
+    The values of language independent fields are copied to all
+    translations when a content item is modified and are used as
+    defaults when a translation is added.
+    """
     for field in fields:
-        field.interface.setTaggedValue(
-            LANGUAGE_INDEPENDENT_KEY,
-            ((autoform.IAutoExtensibleForm, field.__name__, True),),
-        )
+        interface = field.interface
+        entries = list(interface.queryDirectTaggedValue(LANGUAGE_INDEPENDENT_KEY, ()))
+        entry = (autoform.IAutoExtensibleForm, field.__name__, True)
+        if entry not in entries:
+            entries.append(entry)
+        interface.setTaggedValue(LANGUAGE_INDEPENDENT_KEY, tuple(entries))
+
+
+def isLanguageIndependent(field):
+    """Return whether the field is marked as language independent."""
+    interface = field.interface
+    if interface is None:
+        return False
+    for _form, name, value in mergedTaggedValueList(interface, LANGUAGE_INDEPENDENT_KEY):
+        if name == field.__name__:
+            return bool(value)
+    return False
 
 
 def getLanguageIndependent(context):
+    """Return the language independent fields of the context."""
     portal_type = context.portal_type
     fti = getUtility(IDexterityFTI, name=portal_type)
 
@@ -31,9 +51,10 @@ def getLanguageIndependent(context):
     fields = set()
     for schema_ in schemas:
         entries = mergedTaggedValueList(schema_, LANGUAGE_INDEPENDENT_KEY)
-        for interface, name, value in entries:
-            field = schema_[name]
-            fields.add(field)
+        for _form, name, value in entries:
+            field = schema_.get(name)
+            if value and field is not None:
+                fields.add(field)
 
     return fields
 

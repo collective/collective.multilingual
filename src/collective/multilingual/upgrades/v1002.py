@@ -3,7 +3,6 @@ from Products.CMFCore.utils import getToolByName
 
 import logging
 
-
 logger = logging.getLogger("collective.multilingual.upgrades")
 
 # Index and metadata column used by collective.multilingual 1.0.x.
