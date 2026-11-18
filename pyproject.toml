@@ -10,7 +10,7 @@ requires = ["setuptools>=68.2,<83", "wheel"]
 
 [project]
 name = "collective.multilingual"
-version = "2.0.0.dev0"
+version = "3.0.0.dev0"
 description = "Create, relate and manage content in multiple languages in Plone!"
 classifiers = [
     "Development Status :: 5 - Production/Stable",
