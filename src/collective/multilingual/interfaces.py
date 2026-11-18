@@ -34,7 +34,9 @@ def isLanguageIndependent(field):
     interface = field.interface
     if interface is None:
         return False
-    for _form, name, value in mergedTaggedValueList(interface, LANGUAGE_INDEPENDENT_KEY):
+    for _form, name, value in mergedTaggedValueList(
+        interface, LANGUAGE_INDEPENDENT_KEY
+    ):
         if name == field.__name__:
             return bool(value)
     return False

@@ -17,7 +17,6 @@ from zope.lifecycleevent import ObjectModifiedEvent
 import transaction
 import unittest
 
-
 LANGUAGE_INDEPENDENT = {"creators", "contributors", "rights", "code", "tags"}
 
 
@@ -149,14 +148,20 @@ class TestLanguageIndependentForms(unittest.TestCase):
             + f"/++add++Item?translation={IUUID(self.page)}&language=de"
         )
         form = browser.getForm(id="form")
-        self.assertEqual(form.getControl(name="form.widgets.ITestingBehavior.code").value, "X1")
+        self.assertEqual(
+            form.getControl(name="form.widgets.ITestingBehavior.code").value, "X1"
+        )
         self.assertEqual(
             form.getControl(name="form.widgets.ITestingBehavior.tags").value.split(),
             ["a", "b"],
         )
-        self.assertEqual(form.getControl(name="form.widgets.IOwnership.rights").value, "CC-BY")
+        self.assertEqual(
+            form.getControl(name="form.widgets.IOwnership.rights").value, "CC-BY"
+        )
         # Language dependent fields are not prefilled.
-        self.assertEqual(form.getControl(name="form.widgets.ITestingBehavior.note").value, "")
+        self.assertEqual(
+            form.getControl(name="form.widgets.ITestingBehavior.note").value, ""
+        )
         # Language independent fields are marked.
         self.assertIn("Code •", browser.contents)
         self.assertNotIn("Note •", browser.contents)
@@ -178,7 +183,9 @@ class TestLanguageIndependentForms(unittest.TestCase):
         browser = self.get_browser()
         browser.open(self.portal["de"].absolute_url() + "/++add++Item")
         form = browser.getForm(id="form")
-        self.assertEqual(form.getControl(name="form.widgets.ITestingBehavior.code").value, "")
+        self.assertEqual(
+            form.getControl(name="form.widgets.ITestingBehavior.code").value, ""
+        )
         form.getControl(name="form.widgets.IBasic.title").value = "Neu"
         form.submit("Save")
         new = self.portal["de"]["neu"]
