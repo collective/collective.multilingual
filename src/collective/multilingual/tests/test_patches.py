@@ -80,11 +80,12 @@ class TestCatalogPatch(unittest.TestCase):
         self.assertEqual(languages, {"de"})
 
     def test_search_current_language(self):
+        # Language neutral content is found in all languages.
         self.setLanguage("da")
         result = self.catalog()
         languages = {brain.Language for brain in result}
         self.assertTrue(result)
-        self.assertEqual(languages, {"da"})
+        self.assertEqual(languages, {"da", ""})
 
     def test_blacklisted_index_cancels_current_language(self):
         self.setLanguage("da")
@@ -122,14 +123,14 @@ class TestCatalogPatch(unittest.TestCase):
         result = self.catalog()
         self.assertIn(page, [brain.getObject() for brain in result])
 
-    def test_other_language_search_skips_languageless(self):
-        # ... but not when searching in another language.
+    def test_other_language_search_finds_languageless(self):
+        # ... and when searching in another language.
         page = self.layer["portal"]["da"]["forside"]
-        self.setLanguage("da")
+        self.setLanguage("de")
         self.remove_language(page)
         result = self.catalog()
-        self.assertNotIn(page, [brain.getObject() for brain in result])
-        self.assertEqual({brain.Language for brain in result}, {"da"})
+        self.assertIn(page, [brain.getObject() for brain in result])
+        self.assertEqual({brain.Language for brain in result}, {"de", ""})
 
     def test_path_search_cancels_current_language(self):
         self.setLanguage("da")

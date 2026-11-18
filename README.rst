@@ -135,8 +135,8 @@ Searching in the current language
 
 If the *Search current language only* setting is enabled (the
 default), catalog searches done in the browser are restricted to
-content in the current language. In the default language, language
-neutral content is included.
+content in the current language and language neutral content, which
+belongs to all languages.
 
 The restriction is not applied if the query contains an explicit
 ``Language`` value (use ``Language="all"`` to search in all languages)
@@ -240,8 +240,7 @@ What's a *canonical item*?
 Must I set a language for my content?
 
   No. If you don't set the language field, the language is considered
-  neutral. At any given time, this effectively means the site's
-  default language.
+  neutral. Neutral content is found in searches in all languages.
 
 Can I have language-independent fields?
 

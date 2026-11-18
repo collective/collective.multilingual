@@ -18,9 +18,9 @@ def applyLanguageFilter(site, blacklist, request, kw):
     value (``Language="all"`` removes the language restriction
     entirely) or a value for one of the indexes in ``blacklist``.
 
-    Otherwise, the query is restricted to the current language. If the
-    current language is the site's default language, language neutral
-    content (with an empty language) is included.
+    Otherwise, the query is restricted to the current language and
+    language neutral content (with an empty language), which belongs to
+    all languages.
     """
     lt = getToolByName(site, "portal_languages", None)
     if lt is None:
@@ -44,12 +44,7 @@ def applyLanguageFilter(site, blacklist, request, kw):
         if set(query) & blacklist:
             return
 
-    language = lt.getPreferredLanguage()
-    if language == lt.getDefaultLanguage():
-        # Include language neutral content.
-        kw[LANGUAGE_INDEX_NAME] = (language, "")
-    else:
-        kw[LANGUAGE_INDEX_NAME] = language
+    kw[LANGUAGE_INDEX_NAME] = (lt.getPreferredLanguage(), "")
 
     # XXX: For path queries that target a path under a language
     # folder, and if we want to support a list of (language-neutral)
