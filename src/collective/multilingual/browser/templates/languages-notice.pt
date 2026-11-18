@@ -14,9 +14,9 @@
     languages from the
     <a href=""
        tal:attributes="
-         href string:${portal_url}/portal_languages/manage_configForm;
+         href string:${portal_url}/@@language-controlpanel;
        "
        i18n:name="link"
-    ><tal:link i18n:translate="">Language tool</tal:link></a>.
+    ><tal:link i18n:translate="">Language settings</tal:link></a>.
   </dd>
 </dl>

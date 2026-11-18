@@ -1,8 +1,8 @@
 from ..i18n import MessageFactory as _
+from ..interfaces import IMultilingual
 from ..interfaces import ITranslationGraph
 from Acquisition import aq_base
 from plone.base.defaultpage import get_default_page
-from plone.dexterity.interfaces import IDexterityContent
 from plone.dexterity.interfaces import IDexterityFTI
 from plone.memoize.instance import memoize
 from plone.uuid.interfaces import IUUID
@@ -14,10 +14,7 @@ from zope.component import getUtility
 from zope.component.hooks import getSite
 from zope.i18n import translate
 
-import six
-import six.moves.urllib.error
-import six.moves.urllib.parse
-import six.moves.urllib.request
+import urllib.parse
 
 
 def getTranslationActionItems(context, request):
@@ -95,7 +92,7 @@ def getTranslationActionItems(context, request):
 
             url = "/++add++{}?{}".format(
                 portal_type,
-                six.moves.urllib.parse.urlencode(
+                urllib.parse.urlencode(
                     {
                         "translation": uuid,
                         "language": lang_id,
@@ -118,7 +115,7 @@ def getTranslationActionItems(context, request):
                         url = site_url + "/" + lang_id + url
                         url = "/@@setup-language?language={}&next_url={}".format(
                             lang_id,
-                            six.moves.urllib.parse.quote_plus(url),
+                            urllib.parse.quote_plus(url),
                         )
 
                         action_url = site_url + url
@@ -183,7 +180,9 @@ def getTranslationActionItems(context, request):
 
 class TranslateMenu(BrowserMenu):
     def getMenuItems(self, context, request):
-        if not IDexterityContent.providedBy(context):
+        # Only translatable content has a translation graph. Note that the
+        # Plone site root is a Dexterity item since Plone 6.
+        if not IMultilingual.providedBy(context):
             return []
 
         items = getTranslationActionItems(context, request)
