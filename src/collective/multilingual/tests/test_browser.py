@@ -13,7 +13,7 @@ class TestUtility(unittest.TestCase):
         return testing
 
     def get_browser(self, login=True):
-        from plone.testing.z2 import Browser
+        from plone.testing.zope import Browser
 
         browser = Browser(self.layer["app"])
         browser.handleErrors = False
@@ -128,11 +128,12 @@ class TestUtility(unittest.TestCase):
         self.assertTrue("Create language folder" in browser.contents)
         form = browser.getForm(id="form")
 
-        self.assertEqual(form.getControl("Title"), "Spanish")
+        self.assertEqual(form.getControl("Title").value, "Spanish")
         self.assertEqual(
-            form.getControl("Description"), "This folder contains content in Spanish."
+            form.getControl(name="form.widgets.description").value,
+            "This folder contains content in Spanish.",
         )
-        self.assertEqual(form.getControl("Content type"), ["Container"])
+        self.assertEqual(form.getControl("Content type").value, ["Container"])
 
         # Submit form.
         form.submit("Create")

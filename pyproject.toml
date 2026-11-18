@@ -67,10 +67,10 @@ target = "plone"
 
 [project.optional-dependencies]
 test = [
-    "Products.PloneLanguageTool",
     "lxml",
     "plone.app.content",
     "plone.app.testing",
+    "plone.i18n",
     "plone.testing",
 ]
 

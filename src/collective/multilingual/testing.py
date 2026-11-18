@@ -101,21 +101,23 @@ class Fixture(PloneSandboxLayer):
         folder1.setDefaultPage("default-item")
 
     def setUpLanguages(self, portal):
-        # Add "Danish" and "German" as supported languages.
+        # Add "Danish", "German" and "Spanish" as supported languages,
+        # next to the default language "English".
         import plone.api
 
         plone.api.portal.set_registry_record(
-            name="plone.available_languages", value=["da", "de", "es"]
+            name="plone.available_languages", value=["en", "da", "de", "es"]
         )
 
     def setUpContentTypes(self, portal):
         from collective.multilingual.interfaces import IMultilingual
         from plone.app.content.interfaces import INameFromTitle
+        from plone.app.dexterity.behaviors.metadata import IBasic
         from plone.app.dexterity.behaviors.metadata import IOwnership
         from plone.dexterity.fti import DexterityFTI
-        from plone.dexterity.fti import register
 
         bs = (
+            dottedName(IBasic),
             dottedName(IMultilingual),
             dottedName(IOwnership),
             dottedName(INameFromTitle),
@@ -132,10 +134,9 @@ class Fixture(PloneSandboxLayer):
             fti.allowed_content_types = allowed_content_types
             fti.behaviors = bs
             fti.klass = "plone.dexterity.content." + klass
-            register(fti)
-
-            # There's got to be a better way :-)
-            portal.portal_types._setOb(portal_type, fti)
+            # Adding the FTI to portal_types also registers it as local
+            # IDexterityFTI utility (see plone.dexterity.fti.ftiAdded).
+            portal.portal_types._setObject(portal_type, fti)
 
 
 FIXTURE = Fixture()

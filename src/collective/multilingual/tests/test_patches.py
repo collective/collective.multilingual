@@ -21,7 +21,8 @@ class TestCatalogPatch(unittest.TestCase):
     def setLanguage(self, language_id):
         from collective.multilingual.interfaces import IBrowserLayer
         from plone.base.interfaces.siteroot import IPloneSiteRoot
-        from Products.PloneLanguageTool.interfaces import INegotiateLanguage
+        from plone.i18n.interfaces import INegotiateLanguage
+        from plone.i18n.utility import setLanguageBinding
 
         site = self.layer["portal"]
         assert language_id != "en"
@@ -38,11 +39,9 @@ class TestCatalogPatch(unittest.TestCase):
 
         from Products.CMFCore.utils import getToolByName
 
-        lt = getToolByName(site, "portal_languages", None)
+        setLanguageBinding(self.layer["request"])
 
-        if lt is not None:
-            lt.setLanguageBindings()
-
+        lt = getToolByName(site, "portal_languages")
         self.assertEqual(
             language_id,
             lt.getPreferredLanguage(),

@@ -3,16 +3,16 @@ from ..testing import INTEGRATION_TESTING
 import unittest
 
 
-def extract_langs(titles):
-    """Extract the language identifier from an action menu title.
+def extract_langs(items):
+    """Extract the language identifiers of the "translate into" actions.
 
-    The reason is that sometimes there will be additional text in the
-    title, e.g. to inform a user that the language folder has not yet
-    been set up.
+    The titles contain the (localized) language name and additional
+    text, e.g. to inform a user that the language folder has not yet
+    been set up. So we use the action ids instead.
     """
-
-    langs = [title.split(" ", 1)[0] for title in titles]
-    return {lang for lang in langs if len(lang) <= 3}
+    prefix = "translate_into_"
+    ids = [item["extra"]["id"] for item in items]
+    return {id_[len(prefix) :] for id_ in ids if id_.startswith(prefix)}
 
 
 def extract_actions(items):
@@ -37,13 +37,11 @@ class TestMenu(unittest.TestCase):
 
     def test_page_in_neutral_language(self):
         items = self.make_items(self.layer["portal"]["front-page"])
-        titles = {item["title"] for item in items}
-        self.assertEqual(extract_langs(titles), {"de", "da", "es"})
+        self.assertEqual(extract_langs(items), {"de", "da", "es"})
 
     def test_page_in_other_language(self):
         items = self.make_items(self.layer["portal"]["da"]["forside"])
-        titles = {item["title"] for item in items}
-        self.assertEqual(extract_langs(titles), {"de", "en", "es"})
+        self.assertEqual(extract_langs(items), {"de", "en", "es"})
 
     def test_default_page_in_folder_with_translation(self):
         page = self.layer["portal"]["folder"]["default-item"]
@@ -55,14 +53,22 @@ class TestMenu(unittest.TestCase):
         self.assertTrue(IUUID(page) in actions["translate_into_da"])
 
     def test_default_page_in_folder_without_translation(self):
+        # A default page is translated itself, not its parent folder
+        # (see the "Always show Clear..." change in 1.0.1). Without a
+        # translation of the parent folder, the translation is added to
+        # the language folder.
+        from collective.multilingual.interfaces import ITranslationGraph
+
         folder = self.layer["portal"]["folder"]
-        folder.translations.clear()
-        items = self.make_items(folder["default-item"])
+        ITranslationGraph(folder).clear()
+        folder.reindexObject()
+        page = folder["default-item"]
+        items = self.make_items(page)
         actions = extract_actions(items)
-        self.assertTrue("/da/++add++Container" in actions["translate_into_da"])
+        self.assertIn("/plone/da/++add++Item?", actions["translate_into_da"])
         from plone.uuid.interfaces import IUUID
 
-        self.assertTrue(IUUID(folder) in actions["translate_into_da"])
+        self.assertIn(IUUID(page), actions["translate_into_da"])
 
     def test_translation_as_default_page_in_folder_with_translation(self):
         page = self.layer["portal"]["da"]["forside"]
