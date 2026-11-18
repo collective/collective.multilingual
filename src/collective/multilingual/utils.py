@@ -2,7 +2,6 @@ from .interfaces import ISettings
 from BTrees.Length import Length
 from plone.registry.interfaces import IRegistry
 from Products.CMFCore.utils import getToolByName
-from Products.CMFPlone.utils import log_exc
 from zope.annotation.interfaces import IAnnotations
 from zope.component import ComponentLookupError
 
@@ -44,6 +43,6 @@ def getSettings(site):
 
     try:
         return registry.forInterface(ISettings)
-    except:  # noqa: E722
-        log_exc()
+    except Exception:
+        logger.exception("Could not get the collective.multilingual settings.")
         raise ComponentLookupError(ISettings)

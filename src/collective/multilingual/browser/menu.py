@@ -1,7 +1,8 @@
 from ..i18n import MessageFactory as _
 from ..interfaces import ITranslationGraph
 from Acquisition import aq_base
-from plone.app.layout.navigation.interfaces import INavigationRoot
+from plone.base.defaultpage import get_default_page
+from plone.base.interfaces.siteroot import INavigationRoot
 from plone.dexterity.interfaces import IDexterityContent
 from plone.dexterity.interfaces import IDexterityFTI
 from plone.memoize.instance import memoize
@@ -18,14 +19,6 @@ import six
 import six.moves.urllib.error
 import six.moves.urllib.parse
 import six.moves.urllib.request
-
-
-try:
-    # Plone >= 6
-    from plone.base.defaultpage import get_default_page
-except ImportError:
-    # Plone < 6
-    from Products.CMFPlone.defaultpage import get_default_page
 
 
 def getTranslationActionItems(context, request):

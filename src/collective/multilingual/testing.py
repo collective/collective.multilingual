@@ -47,7 +47,7 @@ class Fixture(PloneSandboxLayer):
             language="de",
         )
 
-        from plone.app.layout.navigation.interfaces import INavigationRoot
+        from plone.base.interfaces.siteroot import INavigationRoot
         from zope.interface import alsoProvides
 
         for site in (danish, german):

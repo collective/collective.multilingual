@@ -4,7 +4,7 @@
   <gs:registerProfile name="2"
     title="Upgrade step to version 2"
     directory="profiles/2"
-    for="Products.CMFPlone.interfaces.IMigratingPloneSiteRoot"
+    for="plone.base.interfaces.siteroot.IMigratingPloneSiteRoot"
     provides="Products.GenericSetup.interfaces.EXTENSION" />
 
   <gs:upgradeSteps source="1.0"

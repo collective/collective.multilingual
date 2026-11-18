@@ -4,7 +4,7 @@ from Acquisition import aq_base
 from plone.memoize.ram import store_in_cache
 from plone.uuid.interfaces import IUUID
 from Products.CMFCore.utils import getToolByName
-from Products.CMFPlone.interfaces import IPloneSiteRoot
+from plone.base.interfaces.siteroot import IPloneSiteRoot
 from zope.component import adapter
 from zope.interface import implementer
 

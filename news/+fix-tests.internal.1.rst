@@ -1,0 +1,2 @@
+Plone 6: Migrate imports and ZCML references to plone.base.
+Apply plone-codemod: import IPloneSiteRoot, INavigationRoot, IMigratingPloneSiteRoot, INonInstallable, IPloneControlPanelView and the default page helpers from plone.base instead of the deprecated Products.CMFPlone and plone.app.layout locations. Remove the Plone < 6 import fallbacks and replace the deprecated log_exc helper with standard logging. The interfaces are the same objects under their new names, so no upgrade step is needed. [thet]

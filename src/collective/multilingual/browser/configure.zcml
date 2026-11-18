@@ -9,7 +9,7 @@
 
   <browser:page
       name="setup-language"
-      for="plone.app.layout.navigation.interfaces.INavigationRoot"
+      for="plone.base.interfaces.siteroot.INavigationRoot"
       permission="cmf.ModifyPortalContent"
       class=".setup.SetupLanguageView"
       layer="..interfaces.IBrowserLayer"
@@ -17,7 +17,7 @@
 
   <browser:page
       name="multilingual-settings"
-      for="Products.CMFPlone.interfaces.IPloneSiteRoot"
+      for="plone.base.interfaces.siteroot.IPloneSiteRoot"
       permission="cmf.ManagePortal"
       class=".controlpanel.ControlPanel"
       layer="..interfaces.IBrowserLayer"
@@ -41,13 +41,13 @@
 
   <browser:viewlet
       name="collective.multilingual.supported-languages-notice"
-      for="Products.CMFPlone.interfaces.IPloneSiteRoot"
+      for="plone.base.interfaces.siteroot.IPloneSiteRoot"
       manager="plone.app.layout.viewlets.interfaces.IAboveContent"
       permission="cmf.ManagePortal"
       class=".notices.SupportedLanguagesNoticeViewlet"
       template="templates/languages-notice.pt"
       layer="..interfaces.IBrowserLayer"
-      view="Products.CMFPlone.interfaces.controlpanel.IPloneControlPanelView"
+      view="plone.base.interfaces.controlpanel.IPloneControlPanelView"
       />
 
   <browser:viewlet
@@ -87,7 +87,7 @@
 
   <adapter
       name="default"
-      for="plone.app.layout.navigation.interfaces.INavigationRoot
+      for="plone.base.interfaces.siteroot.INavigationRoot
            ..interfaces.IBrowserLayer
            .setup.SetupLanguageView
            zope.schema.interfaces.IField

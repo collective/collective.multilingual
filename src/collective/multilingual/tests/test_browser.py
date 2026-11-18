@@ -140,7 +140,7 @@ class TestUtility(unittest.TestCase):
         self.assertTrue("es" in self.layer["portal"].objectIds())
 
         # It's a site root.
-        from plone.app.layout.navigation.interfaces import INavigationRoot
+        from plone.base.interfaces.siteroot import INavigationRoot
 
         self.assertTrue(INavigationRoot.providedBy(self.layer["portal"]["es"]))
 

@@ -3,7 +3,7 @@ from ..interfaces import ITranslationGraph
 from Acquisition import aq_base
 from plone.app.dexterity.behaviors.exclfromnav import IExcludeFromNavigation
 from plone.app.dexterity.behaviors.metadata import IBasic
-from plone.app.layout.navigation.interfaces import INavigationRoot
+from plone.base.interfaces.siteroot import INavigationRoot
 from plone.dexterity.utils import createContentInContainer
 from Products.CMFCore.utils import getToolByName
 from Products.statusmessages.interfaces import IStatusMessage

@@ -20,7 +20,7 @@ class TestCatalogPatch(unittest.TestCase):
 
     def setLanguage(self, language_id):
         from collective.multilingual.interfaces import IBrowserLayer
-        from Products.CMFPlone.interfaces import IPloneSiteRoot
+        from plone.base.interfaces.siteroot import IPloneSiteRoot
         from Products.PloneLanguageTool.interfaces import INegotiateLanguage
 
         site = self.layer["portal"]

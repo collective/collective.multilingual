@@ -2,19 +2,12 @@ from ..interfaces import IMultilingual
 from ..interfaces import ITranslationGraph
 from ..utils import getSettings
 from plone.app.i18n.locales.browser import selector
-from plone.app.layout.navigation.interfaces import INavigationRoot
+from plone.base.defaultpage import is_default_page
+from plone.base.interfaces.siteroot import INavigationRoot
 from plone.memoize.view import memoize
 from Products.CMFCore.utils import getToolByName
 from zope.component import ComponentLookupError
 from zope.security import checkPermission
-
-
-try:
-    # Plone >= 6
-    from plone.base.defaultpage import is_default_page
-except ImportError:
-    # Plone < 6
-    from plone.app.layout.navigation.defaultpage import isDefaultPage as is_default_page
 
 
 class LanguageSelector(selector.LanguageSelector):
