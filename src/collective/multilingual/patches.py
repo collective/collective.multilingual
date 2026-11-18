@@ -12,43 +12,44 @@ _marker = object()
 
 
 def applyLanguageFilter(site, blacklist, request, kw):
+    """Restrict a catalog query to the current language.
+
+    The query is not changed if it contains an explicit ``Language``
+    value (``Language="all"`` removes the language restriction
+    entirely) or a value for one of the indexes in ``blacklist``.
+
+    Otherwise, the query is restricted to the current language. If the
+    current language is the site's default language, language neutral
+    content (with an empty language) is included.
+    """
     lt = getToolByName(site, "portal_languages", None)
     if lt is None:
         return
 
     for query in (request, kw):
-        if query is not None:
-            language = query.pop(LANGUAGE_INDEX_NAME, _marker)
+        if query is None:
+            continue
+
+        path_query = query.get("path")
+        if isinstance(path_query, dict) and path_query == {"query": ""}:
+            query.pop("path")
+
+        language = query.get(LANGUAGE_INDEX_NAME, _marker)
+        if language is not _marker:
+            # An explicit language query is respected.
             if language == "all":
-                return
+                del query[LANGUAGE_INDEX_NAME]
+            return
 
-            path_query = query.get("path")
-            if isinstance(path_query, dict) and path_query == {"query": ""}:
-                query.pop("path")
-
-            if language is _marker:
-                language = query.get(LANGUAGE_INDEX_NAME, _marker)
-                if language is not _marker:
-                    if language == "all":
-                        del query[LANGUAGE_INDEX_NAME]
-
-                    return
-            else:
-                query[LANGUAGE_INDEX_NAME] = language
-
-            if set(query) & blacklist:
-                return
+        if set(query) & blacklist:
+            return
 
     language = lt.getPreferredLanguage()
     if language == lt.getDefaultLanguage():
-        default = ""
+        # Include language neutral content.
+        kw[LANGUAGE_INDEX_NAME] = (language, "")
     else:
-        default = None
-
-    if default is None:
-        query[LANGUAGE_INDEX_NAME] = language
-    else:
-        query[LANGUAGE_INDEX_NAME] = (language, default)
+        kw[LANGUAGE_INDEX_NAME] = language
 
     # XXX: For path queries that target a path under a language
     # folder, and if we want to support a list of (language-neutral)

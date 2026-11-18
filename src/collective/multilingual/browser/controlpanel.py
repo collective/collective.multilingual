@@ -134,13 +134,13 @@ class ControlPanelEditForm(controlpanel.RegistryEditForm):
             return ()
 
         for lang_id in dict(supported):
-            items = catalog(language=lang_id)
+            items = catalog(Language=lang_id)
             count = len(items)
             total += count
 
             stats.append((lang_id, count))
 
-        total += len(catalog(language=""))
+        total += len(catalog(Language=""))
 
         # An edge-case: there is no content :-).
         if not total:

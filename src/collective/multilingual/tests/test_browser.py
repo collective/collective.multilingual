@@ -93,21 +93,24 @@ class TestUtility(unittest.TestCase):
         root = lxml.html.fromstring(browser.contents)
         table = root.get_element_by_id("multilingual-statistics")
         tds = [td.text_content().strip() for td in table.iterdescendants("td")]
+        # Since Plone 6, the site root is cataloged too - with the
+        # default language "en". The 4 other items in the default
+        # language are language neutral and only counted in "Any".
         self.assertEqual(
             tds,
             [
                 "Any",
-                "8",
+                "9",
                 "100%",
                 "Danish",
                 "3",
-                "38%",
+                "33%",
                 "English",
-                "0",
-                "0%",
+                "1",
+                "11%",
                 "German",
                 "1",
-                "12%",
+                "11%",
                 "Spanish",
                 "0",
                 "0%",

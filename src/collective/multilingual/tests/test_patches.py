@@ -48,55 +48,92 @@ class TestCatalogPatch(unittest.TestCase):
         )
 
     def test_callable(self):
+        # Default language: Content in the default language and language
+        # neutral content. The site root is cataloged with the default
+        # language since Plone 6.
         result = self.catalog()
-        languages = {brain.language for brain in result}
-        self.assertEqual(languages, {""})
+        languages = {brain.Language for brain in result}
+        self.assertEqual(languages, {"", "en"})
 
     def test_all(self):
-        result = self.catalog(language="all")
-        languages = {brain.language for brain in result}
-        self.assertEqual(languages, {"", "da", "de"})
+        result = self.catalog(Language="all")
+        languages = {brain.Language for brain in result}
+        self.assertEqual(languages, {"", "en", "da", "de"})
 
     def test_search_language(self):
-        result = self.catalog(language="da")
-        languages = {brain.language for brain in result}
+        result = self.catalog(Language="da")
+        languages = {brain.Language for brain in result}
         self.assertTrue(result)
         self.assertEqual(languages, {"da"})
+
+    def test_search_language_neutral(self):
+        result = self.catalog(Language="")
+        languages = {brain.Language for brain in result}
+        self.assertTrue(result)
+        self.assertEqual(languages, {""})
+
+    def test_explicit_search_overrides_current_language(self):
+        self.setLanguage("da")
+        result = self.catalog(Language="de")
+        languages = {brain.Language for brain in result}
+        self.assertTrue(result)
+        self.assertEqual(languages, {"de"})
 
     def test_search_current_language(self):
         self.setLanguage("da")
         result = self.catalog()
-        languages = {brain.language for brain in result}
+        languages = {brain.Language for brain in result}
         self.assertTrue(result)
         self.assertEqual(languages, {"da"})
 
-    def test_explicit_search_for_languageless(self):
+    def test_blacklisted_index_cancels_current_language(self):
         self.setLanguage("da")
+        page = self.layer["portal"]["front-page"]
+        result = self.catalog(UID=page.UID())
+        self.assertEqual([brain.getObject() for brain in result], [page])
+
+    def remove_language(self, obj):
+        obj._p_activate()
+        language = obj.__dict__.pop("language", None)
+        obj.reindexObject()
+        return language
+
+    def test_languageless_is_indexed_as_neutral(self):
         page = self.layer["portal"]["da"]["forside"]
-        page._p_activate()
-        language = page.__dict__.pop("language", None)
-        self.assertEqual(language, "da")
+        self.assertEqual(self.remove_language(page), "da")
+        result = self.catalog(Language="")
+        self.assertIn(page, [brain.getObject() for brain in result])
+        self.assertEqual({brain.Language for brain in result}, {""})
+
+    def test_none_language_is_indexed_as_neutral(self):
+        # ``None`` is not indexed by a FieldIndex. Such content would
+        # never be found in language filtered searches.
+        page = self.layer["portal"]["da"]["forside"]
+        page.language = None
         page.reindexObject()
-        result = self.catalog(language=None)
-        languages = {brain.language for brain in result}
-        self.assertEqual(languages, {None})
-        self.assertTrue(page in [brain.getObject() for brain in result])
+        result = self.catalog(Language="")
+        self.assertIn(page, [brain.getObject() for brain in result])
 
     def test_default_search_finds_languageless(self):
-        self.setLanguage("da")
+        # Content without a language is language neutral and therefore
+        # found when searching in the default language ...
         page = self.layer["portal"]["da"]["forside"]
-        page._p_activate()
-        language = page.__dict__.pop("language", None)
-        self.assertEqual(language, "da")
-        page.reindexObject()
+        self.remove_language(page)
         result = self.catalog()
-        languages = {brain.language for brain in result}
-        self.assertEqual(languages, {"da", None})
-        self.assertTrue(page in [brain.getObject() for brain in result])
+        self.assertIn(page, [brain.getObject() for brain in result])
+
+    def test_other_language_search_skips_languageless(self):
+        # ... but not when searching in another language.
+        page = self.layer["portal"]["da"]["forside"]
+        self.setLanguage("da")
+        self.remove_language(page)
+        result = self.catalog()
+        self.assertNotIn(page, [brain.getObject() for brain in result])
+        self.assertEqual({brain.Language for brain in result}, {"da"})
 
     def test_path_search_cancels_current_language(self):
         self.setLanguage("da")
         result = self.catalog(path={"query": "/plone/folder"})
         self.assertTrue(result)
-        languages = {brain.language for brain in result}
+        languages = {brain.Language for brain in result}
         self.assertEqual(languages, {""})
