@@ -7,9 +7,10 @@ commit-id = "2.13.1"
 
 [tox]
 # Only Plone 6.2 is supported, with all Python versions Plone 6.2 supports.
-# NOTE: plone.outputfilters 6.0.1 - pinned by Plone 6.2.3 - uses Python
-# 3.14-only syntax (PEP 758) and fails to import on Python 3.11-3.13. Until
-# this is fixed upstream, the test environments for those Python versions
-# fail when loading Products.CMFPlone, independent of this package.
 test_matrix = {"6.2" = ["*"]}
 constraints_files = {"6.2" = "https://dist.plone.org/release/6.2-latest/constraints.txt"}
+
+[pyproject]
+# plone.app.layout is only used in ZCML (viewlet managers), which
+# z3c.dependencychecker does not detect.
+dependencies_ignores = "['plone.app.layout']"
