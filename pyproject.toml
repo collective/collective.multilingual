@@ -2,9 +2,86 @@
 # https://github.com/plone/meta/tree/2.x/src/plone/meta/default
 # See the inline comments on how to expand/tweak this configuration file
 [build-system]
-requires = ["setuptools>=68.2,<82", "wheel"]
+requires = ["setuptools>=68.2,<83", "wheel"]
 
+# START-MARKER-MANUAL-CONFIG
+# Anything from here until END-MARKER-MANUAL-CONFIG
+# will be kept by plone.meta
 
+[project]
+name = "collective.multilingual"
+version = "2.0.0.dev0"
+description = "Create, relate and manage content in multiple languages in Plone!"
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Environment :: Web Environment",
+    "Framework :: Plone",
+    "Framework :: Plone :: 6.2",
+    "Framework :: Plone :: Addon",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+]
+license = "GPL-2.0-only"
+dynamic = ["readme"]
+requires-python = ">=3.11"
+authors = [
+    {name = "Malthe Borch",email = "mborch@gmail.com"},
+]
+dependencies = [
+    "Acquisition",
+    "BTrees",
+    "Products.CMFCore",
+    "Products.CMFPlone>=6.2.0",
+    "Products.GenericSetup",
+    "Products.statusmessages",
+    "Zope",
+    "plone.api",
+    "plone.app.contentmenu",
+    "plone.app.dexterity",
+    "plone.app.i18n",
+    "plone.app.layout",
+    "plone.app.registry",
+    "plone.autoform",
+    "plone.base",
+    "plone.behavior",
+    "plone.dexterity",
+    "plone.indexer",
+    "plone.memoize",
+    "plone.registry",
+    "plone.supermodel",
+    "plone.uuid",
+    "plone.z3cform",
+    "z3c.form",
+    "z3c.relationfield",
+]
+keywords = ["plone", "multilingual", "dexterity"]
+
+[project.entry-points."plone.autoinclude.plugin"]
+target = "plone"
+
+[project.optional-dependencies]
+test = [
+    "Products.PloneLanguageTool",
+    "lxml",
+    "plone.app.content",
+    "plone.app.testing",
+    "plone.testing",
+]
+
+[project.urls]
+Source = "https://github.com/collective/collective.multilingual"
+Issues = "https://github.com/collective/collective.multilingual/issues"
+Changelog = "https://github.com/collective/collective.multilingual/blob/master/CHANGES.rst"
+
+[tool.setuptools.dynamic]
+readme = {file = ["README.rst", "CHANGES.rst"]}
+# END-MARKER-MANUAL-CONFIG
 
 [tool.towncrier]
 directory = "news/"
@@ -62,7 +139,7 @@ profile = "plone"
 ##
 
 [tool.black]
-target-version = ["py314"]
+target-version = ["py311"]
 
 ##
 # Add extra configuration options in .meta.toml:
