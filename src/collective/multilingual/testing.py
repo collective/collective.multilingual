@@ -1,8 +1,42 @@
+from collective.multilingual.interfaces import setLanguageIndependent
 from collective.multilingual.utils import dottedName
 from plone.app.testing import FunctionalTesting
 from plone.app.testing import IntegrationTesting
-from plone.app.testing import PLONE_FIXTURE
 from plone.app.testing import PloneSandboxLayer
+from plone.autoform.interfaces import IFormFieldProvider
+from zope import schema
+from zope.configuration import xmlconfig
+from zope.interface import Interface
+from zope.interface import provider
+
+
+@provider(IFormFieldProvider)
+class ITestingBehavior(Interface):
+    """A behavior with language independent and dependent fields."""
+
+    code = schema.TextLine(title="Code", required=False)
+    tags = schema.List(
+        title="Tags",
+        value_type=schema.TextLine(),
+        required=False,
+    )
+    note = schema.TextLine(title="Note", required=False)
+
+
+setLanguageIndependent(ITestingBehavior["code"], ITestingBehavior["tags"])
+
+TESTING_BEHAVIOR_ZCML = """
+<configure
+    xmlns="http://namespaces.zope.org/zope"
+    xmlns:plone="http://namespaces.plone.org/plone">
+  <include package="plone.behavior" file="meta.zcml" />
+  <plone:behavior
+      name="collective.multilingual.testing"
+      title="Multilingual testing behavior"
+      provides="collective.multilingual.testing.ITestingBehavior"
+      />
+</configure>
+"""
 
 
 class Fixture(PloneSandboxLayer):
@@ -10,13 +44,14 @@ class Fixture(PloneSandboxLayer):
         import collective.multilingual
 
         self.loadZCML(package=collective.multilingual)
+        xmlconfig.string(TESTING_BEHAVIOR_ZCML, context=configurationContext)
 
     def setUpPloneSite(self, portal):
         self.applyProfile(portal, "collective.multilingual:default")
 
         # Make test user a content contributor.
-        from plone.app.testing import TEST_USER_ID
         from plone.app.testing import setRoles
+        from plone.app.testing import TEST_USER_ID
 
         setRoles(portal, TEST_USER_ID, ["Member", "Contributor"])
 
@@ -30,7 +65,7 @@ class Fixture(PloneSandboxLayer):
 
         # 1. Create front page:
         page = createContentInContainer(
-            portal, "Item", id="front-page", title=u"Front page"
+            portal, "Item", id="front-page", title="Front page"
         )
 
         # 2. Create language folders /da and /de:
@@ -48,7 +83,7 @@ class Fixture(PloneSandboxLayer):
             language="de",
         )
 
-        from plone.app.layout.navigation.interfaces import INavigationRoot
+        from plone.base.interfaces.siteroot import INavigationRoot
         from zope.interface import alsoProvides
 
         for site in (danish, german):
@@ -59,7 +94,7 @@ class Fixture(PloneSandboxLayer):
             danish,
             "Item",
             id="forside",
-            title=u"Forside",
+            title="Forside",
             translations=[str(IUUID(page))],
         )
 
@@ -78,7 +113,7 @@ class Fixture(PloneSandboxLayer):
             danish,
             "Container",
             id="mappe",
-            language=u"da",
+            language="da",
             translations=[str(IUUID(folder1))],
         )
 
@@ -102,22 +137,27 @@ class Fixture(PloneSandboxLayer):
         folder1.setDefaultPage("default-item")
 
     def setUpLanguages(self, portal):
-        # Add "Danish" and "German" as supported languages.
-        portal.portal_languages.addSupportedLanguage("da")
-        portal.portal_languages.addSupportedLanguage("de")
-        portal.portal_languages.addSupportedLanguage("es")
+        # Add "Danish", "German" and "Spanish" as supported languages,
+        # next to the default language "English".
+        import plone.api
+
+        plone.api.portal.set_registry_record(
+            name="plone.available_languages", value=["en", "da", "de", "es"]
+        )
 
     def setUpContentTypes(self, portal):
-        from plone.dexterity.fti import DexterityFTI
-        from plone.dexterity.fti import register
-        from plone.app.content.interfaces import INameFromTitle
-        from plone.app.dexterity.behaviors.metadata import IOwnership
         from collective.multilingual.interfaces import IMultilingual
+        from plone.app.content.interfaces import INameFromTitle
+        from plone.app.dexterity.behaviors.metadata import IBasic
+        from plone.app.dexterity.behaviors.metadata import IOwnership
+        from plone.dexterity.fti import DexterityFTI
 
         bs = (
+            dottedName(IBasic),
             dottedName(IMultilingual),
             dottedName(IOwnership),
             dottedName(INameFromTitle),
+            dottedName(ITestingBehavior),
         )
 
         content_types = [
@@ -131,10 +171,9 @@ class Fixture(PloneSandboxLayer):
             fti.allowed_content_types = allowed_content_types
             fti.behaviors = bs
             fti.klass = "plone.dexterity.content." + klass
-            register(fti)
-
-            # There's got to be a better way :-)
-            portal.portal_types._setOb(portal_type, fti)
+            # Adding the FTI to portal_types also registers it as local
+            # IDexterityFTI utility (see plone.dexterity.fti.ftiAdded).
+            portal.portal_types._setObject(portal_type, fti)
 
 
 FIXTURE = Fixture()

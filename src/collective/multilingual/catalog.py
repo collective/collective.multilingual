@@ -11,5 +11,11 @@ def TranslationsIndexer(obj):
 
 @indexer(IMultilingual)
 def LanguageIndexer(obj):
+    """Index the content language.
+
+    Content without a language is indexed as language neutral (an empty
+    string). ``None`` would not be indexed at all and such content would
+    then never be found by language filtered catalog queries.
+    """
     unwrapped = aq_base(obj)
-    return getattr(unwrapped, "language", None)
+    return getattr(unwrapped, "language", None) or ""

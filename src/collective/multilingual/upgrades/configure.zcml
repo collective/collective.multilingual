@@ -1,5 +1,17 @@
-<configure xmlns="http://namespaces.zope.org/zope">
+<configure
+    xmlns="http://namespaces.zope.org/zope"
+    xmlns:gs="http://namespaces.zope.org/genericsetup"
+    >
 
   <include file="2.zcml" />
+
+  <gs:upgradeStep
+      title="Migrate to the Language catalog index"
+      description="Remove the legacy lowercase language index and metadata column and index the language of all content in the Language index and metadata column."
+      profile="collective.multilingual:default"
+      source="1001"
+      destination="1002"
+      handler=".v1002.migrate_language_index"
+      />
 
 </configure>

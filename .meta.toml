@@ -1,0 +1,16 @@
+# Generated from:
+# https://github.com/plone/meta/tree/2.x/src/plone/meta/default
+# See the inline comments on how to expand/tweak this configuration file
+[meta]
+template = "default"
+commit-id = "2.13.1"
+
+[tox]
+# Only Plone 6.2 is supported, with all Python versions Plone 6.2 supports.
+test_matrix = {"6.2" = ["*"]}
+constraints_files = {"6.2" = "https://dist.plone.org/release/6.2-latest/constraints.txt"}
+
+[pyproject]
+# plone.app.layout is only used in ZCML (viewlet managers), which
+# z3c.dependencychecker does not detect.
+dependencies_ignores = "['plone.app.layout']"

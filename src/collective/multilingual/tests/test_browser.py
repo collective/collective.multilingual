@@ -1,6 +1,6 @@
 from ..testing import FUNCTIONAL_TESTING
 
-import unittest2 as unittest
+import unittest
 
 
 class TestUtility(unittest.TestCase):
@@ -13,7 +13,7 @@ class TestUtility(unittest.TestCase):
         return testing
 
     def get_browser(self, login=True):
-        from plone.testing.z2 import Browser
+        from plone.testing.zope import Browser
 
         browser = Browser(self.layer["app"])
         browser.handleErrors = False
@@ -93,21 +93,24 @@ class TestUtility(unittest.TestCase):
         root = lxml.html.fromstring(browser.contents)
         table = root.get_element_by_id("multilingual-statistics")
         tds = [td.text_content().strip() for td in table.iterdescendants("td")]
+        # Since Plone 6, the site root is cataloged too - with the
+        # default language "en". The 4 other items in the default
+        # language are language neutral and only counted in "Any".
         self.assertEqual(
             tds,
             [
                 "Any",
-                "8",
+                "9",
                 "100%",
                 "Danish",
                 "3",
-                "38%",
+                "33%",
                 "English",
-                "0",
-                "0%",
+                "1",
+                "11%",
                 "German",
                 "1",
-                "12%",
+                "11%",
                 "Spanish",
                 "0",
                 "0%",
@@ -128,12 +131,12 @@ class TestUtility(unittest.TestCase):
         self.assertTrue("Create language folder" in browser.contents)
         form = browser.getForm(id="form")
 
-        # Test form defaults:
-        equals = lambda name, text: self.assertEqual(form.getControl(name).value, text)
-
-        equals("Title", "Spanish")
-        equals("Description", "This folder contains content in Spanish.")
-        equals("Content type", ["Container"])
+        self.assertEqual(form.getControl("Title").value, "Spanish")
+        self.assertEqual(
+            form.getControl(name="form.widgets.description").value,
+            "This folder contains content in Spanish.",
+        )
+        self.assertEqual(form.getControl("Content type").value, ["Container"])
 
         # Submit form.
         form.submit("Create")
@@ -141,7 +144,7 @@ class TestUtility(unittest.TestCase):
         self.assertTrue("es" in self.layer["portal"].objectIds())
 
         # It's a site root.
-        from plone.app.layout.navigation.interfaces import INavigationRoot
+        from plone.base.interfaces.siteroot import INavigationRoot
 
         self.assertTrue(INavigationRoot.providedBy(self.layer["portal"]["es"]))
 

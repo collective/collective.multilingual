@@ -1,6 +1,8 @@
 This add-on provides support for content in multiple languages
-(multilingual). It's compatible with Plone 4.2 or better with
-`Dexterity <http://plone.org/products/dexterity>`_ content only.
+(multilingual) for Dexterity content in Plone.
+
+Version 2 supports Plone 6.2 (Classic UI) on Python 3.11 or newer. Use
+version 1.x for older Plone versions.
 
 Skip to `history`_ to learn about other add-ons that provide a similar
 functionality.
@@ -8,8 +10,30 @@ functionality.
 Found a bug? Please use the `issue tracker
 <https://github.com/collective/collective.multilingual/issues>`_.
 
-.. image:: https://secure.travis-ci.org/collective/collective.multilingual.png
-    :target: http://travis-ci.org/collective/collective.multilingual
+
+Installation
+============
+
+Add ``collective.multilingual`` to the dependencies of your project and
+install it in the *Add-ons* control panel of your Plone site.
+
+The add-on adds a ``Language`` index and metadata column and a
+``translations`` index and metadata column to the catalog.
+
+
+Upgrading
+=========
+
+After updating the package, run the upgrade steps of
+``collective.multilingual`` in the *Add-ons* control panel.
+
+Version 1.x indexed the content language in a lowercase ``language``
+index and metadata column. The upgrade steps replace them with the
+``Language`` index and metadata column and index the language of all
+content. Depending on the size of your site, this can take a while.
+
+The translation references and language settings of existing content
+are kept as they are.
 
 
 Usage
@@ -22,7 +46,7 @@ The primary interaction is through a new *translate* menu which is
 available for content items for which the behavior is enabled.
 
 .. note:: Plone only includes the default language in the list of
-          supported languages. Visit the *language tool* in the ZMI to
+          supported languages. Visit the *Language* control panel to
           add more languages to the list.
 
 The translate menu lists each of the supported languages and links to
@@ -106,6 +130,21 @@ items, and this behavior must be enabled in order to translate
 content.
 
 
+Searching in the current language
+---------------------------------
+
+If the *Search current language only* setting is enabled (the
+default), catalog searches done in the browser are restricted to
+content in the current language and language neutral content, which
+belongs to all languages.
+
+The restriction is not applied if the query contains an explicit
+``Language`` value (use ``Language="all"`` to search in all languages)
+or a value for one of the indexes configured in *Indexes that cancel
+language filtering* (by default ``UID``, ``id``, ``getId``, ``path``
+and ``translations``).
+
+
 API
 ===
 
@@ -180,12 +219,8 @@ How does *collective.multilingual* compare to *plone.multilingual*?
   the existing solutions.
 
   The most important difference is that ``collective.multilingual`` is
-  built for Plone 4. It fully benefits from the new features included
-  in this release.
-
-  The newer platform arguably makes the implementation simple, and
-  this is not just a good thing, it also makes it much easier to
-  maintain the software as a community.
+  a small implementation, which makes it much easier to maintain the
+  software as a community.
 
   There's another key difference: *less features*. There is no compare
   view, and no integration with external translation tools. It's not
@@ -205,8 +240,7 @@ What's a *canonical item*?
 Must I set a language for my content?
 
   No. If you don't set the language field, the language is considered
-  neutral. At any given time, this effectively means the site's
-  default language.
+  neutral. Neutral content is found in searches in all languages.
 
 Can I have language-independent fields?
 
@@ -228,6 +262,10 @@ Can I have language-independent fields?
 
   Note that when a field is language-independent, changes are copied
   into all the content items in the corresponding translation graph.
+  When a translation is added via the translate menu, the values of the
+  language-independent fields of the translated item are used as
+  defaults in the add form. Language-independent fields are marked with
+  a bullet (•) in forms.
 
 What's the language of newly created content?
 

@@ -1,0 +1,2 @@
+Documentation: Update the README for Plone 6.2 and update the translation catalogs.
+Document the supported Plone and Python versions, installation, the upgrade from 1.x with the Language catalog index migration, the current language search restriction and the behavior of language independent fields in add forms. Remove outdated references to Plone 4, Travis CI and the ZMI language tool. Rebuild the translation template and sync the Danish translation. [thet]

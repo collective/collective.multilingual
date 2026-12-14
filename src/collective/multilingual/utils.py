@@ -2,20 +2,30 @@ from .interfaces import ISettings
 from BTrees.Length import Length
 from plone.registry.interfaces import IRegistry
 from Products.CMFCore.utils import getToolByName
-from Products.CMFPlone.utils import log_exc
 from zope.annotation.interfaces import IAnnotations
 from zope.component import ComponentLookupError
 
+import copy
 import logging
-
 
 logger = logging.getLogger("multilingual")
 
 COUNTER = "collective.multilingual.counter"
 
 
+def copyValue(value):
+    """Copy mutable builtin containers.
+
+    Values which are copied to other content items must not share
+    mutable containers, otherwise changing one would change all.
+    """
+    if isinstance(value, (list, dict, set)):
+        return copy.copy(value)
+    return value
+
+
 def dottedName(interface):
-    return "%s.%s" % (interface.__module__, interface.__name__)
+    return f"{interface.__module__}.{interface.__name__}"
 
 
 def getObjectByuuid(context, uuid):
@@ -44,6 +54,6 @@ def getSettings(site):
 
     try:
         return registry.forInterface(ISettings)
-    except:
-        log_exc()
+    except Exception:
+        logger.exception("Could not get the collective.multilingual settings.")
         raise ComponentLookupError(ISettings)

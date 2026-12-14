@@ -1,5 +1,4 @@
-# -*- coding: utf-8 -*-
-
+from .i18n import MessageFactory as _
 from plone.app.dexterity.behaviors.metadata import IDublinCore
 from plone.autoform import interfaces as autoform
 from plone.autoform.interfaces import IFormFieldProvider
@@ -9,21 +8,42 @@ from plone.supermodel.utils import mergedTaggedValueList
 from z3c.form.interfaces import IForm
 from zope import schema
 from zope.component import getUtility
-from zope.interface import Interface, provider
+from zope.interface import Interface
+from zope.interface import provider
 from zope.publisher.interfaces.browser import IDefaultBrowserLayer
-
-from .i18n import MessageFactory as _
 
 
 def setLanguageIndependent(*fields):
+    """Mark fields as language independent.
+
+    The values of language independent fields are copied to all
+    translations when a content item is modified and are used as
+    defaults when a translation is added.
+    """
     for field in fields:
-        field.interface.setTaggedValue(
-            LANGUAGE_INDEPENDENT_KEY,
-            ((autoform.IAutoExtensibleForm, field.__name__, True),),
-        )
+        interface = field.interface
+        entries = list(interface.queryDirectTaggedValue(LANGUAGE_INDEPENDENT_KEY, ()))
+        entry = (autoform.IAutoExtensibleForm, field.__name__, True)
+        if entry not in entries:
+            entries.append(entry)
+        interface.setTaggedValue(LANGUAGE_INDEPENDENT_KEY, tuple(entries))
+
+
+def isLanguageIndependent(field):
+    """Return whether the field is marked as language independent."""
+    interface = field.interface
+    if interface is None:
+        return False
+    for _form, name, value in mergedTaggedValueList(
+        interface, LANGUAGE_INDEPENDENT_KEY
+    ):
+        if name == field.__name__:
+            return bool(value)
+    return False
 
 
 def getLanguageIndependent(context):
+    """Return the language independent fields of the context."""
     portal_type = context.portal_type
     fti = getUtility(IDexterityFTI, name=portal_type)
 
@@ -31,11 +51,12 @@ def getLanguageIndependent(context):
     schemas = tuple(schemata) + (fti.lookupSchema(),)
 
     fields = set()
-    for schema in schemas:
-        entries = mergedTaggedValueList(schema, LANGUAGE_INDEPENDENT_KEY)
-        for interface, name, value in entries:
-            field = schema[name]
-            fields.add(field)
+    for schema_ in schemas:
+        entries = mergedTaggedValueList(schema_, LANGUAGE_INDEPENDENT_KEY)
+        for _form, name, value in entries:
+            field = schema_.get(name)
+            if value and field is not None:
+                fields.add(field)
 
     return fields
 
@@ -102,7 +123,7 @@ class ISettings(Interface):
             "language will not be applied as a filter, "
             "even when the setting is enabled."
         ),
-        default=set(["UID", "id", "getId", "path", "translations"]),
+        default={"UID", "id", "getId", "path", "translations"},
         value_type=schema.Choice(
             vocabulary="collective.multilingual.vocabularies.Indexes",
         ),

@@ -1,0 +1,2 @@
+Tests: Make the test setup work with Plone 6.2.
+Add the fixture content types via portal_types._setObject so that they are found by allowedContentTypes and registered as FTI utility, give them the IBasic behavior and include the default language in the available languages. Use plone.i18n instead of the removed Products.PloneLanguageTool for language negotiation in tests. Fix test assertions which never could pass and update a stale menu test to the default page behavior released in 1.0.1. [thet]

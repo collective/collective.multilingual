@@ -1,19 +1,12 @@
 Changes
 =======
 
-2.0 (unreleased)
-----------------
+.. You should *NOT* be adding new change log entries to this file.
+   You should create a file in the news directory instead.
+   For helpful instructions, please see:
+   https://github.com/plone/plone.releaser/blob/master/ADD-A-NEWS-ITEM.rst
 
-- Fall back to English language names when the localized list offered
-  by Zope does not provide one.
-  [malthe]
-
-- Plone 5.2 and Python 3 support.
-  [thet]
-
-- Language switcher: Do not render a link for the current language.
-  [thet]
-
+.. towncrier release notes start
 
 1.0.1 (2016-03-30)
 ------------------
