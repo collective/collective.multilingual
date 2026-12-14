@@ -27,6 +27,16 @@ class TestEvents(unittest.TestCase):
         self.assertEqual(items[0][1].getPhysicalPath(), ("", "plone", "folder", "item"))
         new_obj.aq_parent.setDefaultPage(new_id)
 
+    def test_copy_into_folder_of_another_language(self):
+        # The copy is registered as the translation in the language of
+        # the folder it is pasted into, so it has to take that language.
+        source = self.layer["portal"]["da"]
+        paste = source.manage_copyObjects(["forside"])
+        target = self.layer["portal"]["de"]
+        result = target.manage_pasteObjects(paste)
+        new_obj = target[result[0]["new_id"]]
+        self.assertEqual(new_obj.language, "de")
+
     def test_copy_into_same_folder(self):
         folder = self.layer["portal"]["folder"]
         paste = folder.manage_copyObjects(["item"])

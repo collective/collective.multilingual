@@ -53,10 +53,13 @@ def objectAddedEvent(context, event):
         is_copy = True
 
     # Inherit the language of the container to which the item is
-    # added.
+    # added. A copy pasted into a folder of another language is
+    # registered below as the translation in that language, so it
+    # takes that language instead of keeping the one of its source.
     if not IPloneSiteRoot.providedBy(container):
-        if not context.language:
-            context.language = aq_base(container).language
+        container_language = aq_base(container).language
+        if not context.language or (is_copy and container_language):
+            context.language = container_language
 
     catalog = getToolByName(container, "portal_catalog")
     result = catalog(UID=uuid)
